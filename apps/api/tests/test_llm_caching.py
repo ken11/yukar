@@ -69,9 +69,11 @@ class TestAnthropicModelCacheConfig:
         assert last_content[-1]["type"] == "text"
 
     # The system prompt carries its own breakpoint (so tools+system stay cached
-    # even when summarization rewrites the history); tools need none because the
-    # system breakpoint already covers them (cache order tools -> system -> messages).
-    def test_system_breakpoint_tools_unannotated(self) -> None:
+    # even when summarization rewrites the history). Since strands-agents 1.70 a
+    # CacheConfig with ``tools_ttl`` unset also marks the last tool definition, so
+    # the tools stay cached when only the system prompt changes. Together with the
+    # last-user-message breakpoint that is 3 of the 4 breakpoints the API allows.
+    def test_system_and_last_tool_breakpoints(self) -> None:
         model = self._make_model()
         req = model.format_request(
             messages=self._minimal_messages(),
@@ -81,8 +83,10 @@ class TestAnthropicModelCacheConfig:
         assert req["system"] == [
             {"type": "text", "text": "You are helpful.", "cache_control": {"type": "ephemeral"}}
         ]
-        for tool in req["tools"]:
+        *earlier_tools, last_tool = req["tools"]
+        for tool in earlier_tools:
             assert "cache_control" not in tool
+        assert last_tool.get("cache_control") == {"type": "ephemeral"}
 
     # The breakpoint is placed on the LAST content block of the last user message.
     def test_only_last_content_block_annotated(self) -> None:

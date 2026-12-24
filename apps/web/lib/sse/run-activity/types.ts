@@ -83,12 +83,7 @@ export interface ThreadTreeState {
  * - "preparing" is a frontend-synthesised phase (index refresh before start).
  */
 export type RunActivityStatus =
-  | "preparing"
-  | "running"
-  | "paused"
-  | "waiting"
-  | "completed"
-  | "error";
+  "preparing" | "running" | "paused" | "waiting" | "completed" | "error";
 
 /** Live buffer state per thread */
 export interface ThreadLiveState {

@@ -124,7 +124,7 @@ class TestCreateManagerGate:
         assert r.status_code == 201, r.text
         thread_id = r.json()["id"]
 
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage.epic_repo import get_epic
 
         epic = await get_epic(root, "atid-proj", epic_id)
@@ -153,7 +153,7 @@ class TestArchiveFlow:
         assert r3.status_code == 201, r3.text
         thread_id = r3.json()["id"]
 
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage.epic_repo import get_epic
 
         # Verify epic.active_thread_id is set.
@@ -599,7 +599,7 @@ class TestUniqueBranchPerTrial:
     ) -> None:
         """After creating trial 2, epic.branch points to the new trial's branch."""
         epic_id = await _setup_project_and_epic(app_client, "epbr-proj", "EpBr Project")
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         from yukar.storage.epic_repo import get_epic
 
@@ -641,7 +641,7 @@ class TestUniqueBranchPerTrial:
     async def test_thread_entry_branch_stored_correctly(self, app_client: AsyncClient) -> None:
         """ThreadEntry.branch for each trial is stored in threads.yaml with the unique value."""
         epic_id = await _setup_project_and_epic(app_client, "wt-br-proj", "WtBr Project")
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         # Trial 1.
         r1 = await app_client.post(
@@ -720,7 +720,7 @@ class TestAtomicCreateThread:
         assert data2["status"] == "active"
         assert data2["branch"] != branch1, "new trial must get a distinct branch"
 
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage import threads_repo
         from yukar.storage.epic_repo import get_epic
 
@@ -781,7 +781,7 @@ class TestAtomicCreateThread:
             assert "executing" in r2.json()["detail"].lower()
 
             # Trial 1 must NOT have been archived.
-            root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+            root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
             from yukar.storage import threads_repo
 
             tf = await threads_repo.get_threads(root, "atomic-409-proj", epic_id)
@@ -1165,7 +1165,7 @@ class TestPostMessageAfterRunCompletes:
 
         epic_id = await _setup_project_and_epic(app_client, "post-res-proj", "PostRes Project")
 
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         # Write a resolved manager ThreadEntry directly so the router sees it.
         from yukar.models.thread import ThreadEntry, ThreadsFile
@@ -1214,7 +1214,7 @@ class TestPostMessageAfterRunCompletes:
             app_client, "post-res-named-proj", "PostResNamed Project"
         )
 
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
 
         # Create a named manager trial via the API.
         r_create = await app_client.post(
@@ -1330,7 +1330,7 @@ class TestPostMessageAfterRunCompletes:
 
         # Mark it resolved directly in storage (simulating orchestrator completion).
         # epic.active_thread_id still points to tid1.
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage import threads_repo
 
         tf = await threads_repo.get_threads(root, "gate-res-proj", epic_id)
@@ -1426,7 +1426,7 @@ class TestArchiveRunTOCTOU:
             assert "executing" in r_arch.json()["detail"].lower()
 
             # Trial must still be active (not archived).
-            root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+            root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
             from yukar.storage import threads_repo
 
             tf = await threads_repo.get_threads(root, "toctou-arch-proj", epic_id)
@@ -1458,7 +1458,7 @@ class TestArchiveRunTOCTOU:
 
         # Forcibly set active_thread_id back to the archived trial to simulate
         # the TOCTOU window (archive cleared it, but an attacker/race re-set it).
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage.epic_repo import get_epic, save_epic
 
         epic = await get_epic(root, "toctou-run-proj", epic_id)
@@ -1496,7 +1496,7 @@ class TestResolvedTrialNewTrial:
         tid1 = r1.json()["id"]
 
         # Simulate failure (status="failed").
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage import threads_repo
 
         tf = await threads_repo.get_threads(root, "failed-new-proj", epic_id)
@@ -1739,7 +1739,7 @@ class TestInjectOnly409:
 
         # Mark trial 1 as non-archived manually to reach the inject-only branch
         # (i.e. it's not archived but also not the active trial).
-        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[unresolved-attribute]
+        root = app_client._transport.app.state.settings.workspace_root  # type: ignore[attr-defined]  # ty: ignore[missing-attribute]
         from yukar.storage import threads_repo
 
         tf = await threads_repo.get_threads(root, "inject-409-proj", epic_id)

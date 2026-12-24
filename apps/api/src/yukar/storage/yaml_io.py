@@ -132,8 +132,7 @@ async def load_validated_dir_async[T](
     *loader* may itself call synchronous ``read_yaml`` — that is safe because
     it executes inside the worker thread, not on the event loop.
     """
-    result = await asyncio.to_thread(load_validated_dir, list(entries), loader, label)
-    return cast("list[T]", result)
+    return await asyncio.to_thread(load_validated_dir, list(entries), loader, label)
 
 
 def load_validated_dir[T](

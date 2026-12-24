@@ -69,8 +69,7 @@ export interface CrossRepoContext {
 }
 
 export type DraftConversionResult =
-  | { ok: true; config: DevServerConfig }
-  | { ok: false; error: DraftValidationError };
+  { ok: true; config: DevServerConfig } | { ok: false; error: DraftValidationError };
 
 export function emptyServiceDraft(): ServiceDraft {
   return {

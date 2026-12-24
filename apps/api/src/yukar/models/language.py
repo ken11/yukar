@@ -30,5 +30,5 @@ def parse_ui_language(raw: str | None) -> UiLanguage | None:
         return None
     base = value.split("-", 1)[0].split("_", 1)[0]
     if base in _VALID:
-        return base  # type: ignore[return-value]  # ty: ignore[invalid-return-type]
+        return base  # type: ignore[return-value]  # ty: ignore[invalid-explicit-return]
     return None
